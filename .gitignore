@@ -1,0 +1,12 @@
+# Environment variables (ignored by git)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Dataset & download checkpoints
+dataset/
+
