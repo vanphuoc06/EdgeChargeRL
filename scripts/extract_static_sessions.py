@@ -7,6 +7,7 @@ bằng đa tiến trình (multiprocessing) và xuất bảng phiên sạc chuẩ
 from __future__ import annotations
 
 import argparse
+import datetime
 import gzip
 import re
 import time
@@ -15,6 +16,8 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import pandas as pd
+
+NOMINAL_VOLTAGE_KV = 0.208  # 208V chuẩn Level-2 thương mại (ACN-Data / acnportal)
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 STATIC_ROOT = ROOT_DIR / "dataset" / "ACN-Data-Static" / "time series data"
@@ -47,6 +50,11 @@ def parse_single_gz(file_path_str: str) -> Optional[Dict]:
     max_power = 0.0
     n_rows = 0
 
+    # Tích phân hình thang dòng điện (Ah) để khôi phục kWh khi cột Energy Delivered bị trống (JPL trước 06/2020)
+    prev_epoch: Optional[float] = None
+    prev_cur: Optional[float] = None
+    integrated_ah = 0.0
+
     try:
         with gzip.open(path, "rt", encoding="utf-8", errors="ignore") as f:
             header = f.readline()
@@ -78,6 +86,13 @@ def parse_single_gz(file_path_str: str) -> Optional[Dict]:
                             max_current = cur
                         if cur > 0.5:
                             done_ts = ts
+                        cur_epoch = datetime.datetime.fromisoformat(ts).timestamp()
+                        if prev_epoch is not None and prev_cur is not None:
+                            dt_h = (cur_epoch - prev_epoch) / 3600.0
+                            if 0.0 < dt_h < 1.0:  # bỏ qua khoảng trống mất log quá dài (>1h)
+                                integrated_ah += 0.5 * (prev_cur + cur) * dt_h
+                        prev_epoch = cur_epoch
+                        prev_cur = cur
                     except ValueError:
                         pass
 
@@ -105,13 +120,21 @@ def parse_single_gz(file_path_str: str) -> Optional[Dict]:
     if not first_ts or not last_ts:
         return None
 
+    if max_kwh > 0.0:
+        final_kwh = max_kwh
+        kwh_source = "measured"
+    else:
+        final_kwh = integrated_ah * NOMINAL_VOLTAGE_KV
+        kwh_source = "integrated_208V"
+
     return {
         "sessionID": session_id,
         "stationID": station_id,
         "connectionTime": first_ts,
         "disconnectTime": last_ts,
         "doneChargingTime": done_ts or last_ts,
-        "kWhDelivered": round(max_kwh, 4),
+        "kWhDelivered": round(final_kwh, 4),
+        "kwhSource": kwh_source,
         "maxCurrentA": round(max_current, 2),
         "maxPowerKW": round(max_power, 3) if max_power > 0 else None,
         "nSamples": n_rows,

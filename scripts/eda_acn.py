@@ -32,6 +32,7 @@ FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 SITES = ["caltech", "jpl", "office001"]
 LOCAL_TZ = "America/Los_Angeles"
+COVID_CUTOFF = "2020-03-16"  # California bắt đầu phong tỏa COVID-19 (giữ giai đoạn sau làm tập low-demand riêng)
 
 
 def classify_evn_tier(ts: pd.Timestamp) -> str:
@@ -273,11 +274,24 @@ def plot_site_eda(df: pd.DataFrame, site: str) -> Path:
     return out_fig
 
 
-def chronological_split_caltech(df: pd.DataFrame, train_ratio: float = 0.70, val_ratio: float = 0.15) -> Dict:
-    """Chia tập Caltech theo đúng thứ tự thời gian tại ranh giới ngày (không rò rỉ dữ liệu)."""
+def chronological_split_caltech(
+    df: pd.DataFrame,
+    train_ratio: float = 0.70,
+    val_ratio: float = 0.15,
+    covid_cutoff: str = COVID_CUTOFF,
+) -> Dict:
+    """Chia tập Caltech theo thứ tự thời gian trên giai đoạn trước COVID (70/15/15 theo mốc ngày).
+
+    Giai đoạn phong tỏa COVID (>= covid_cutoff) KHÔNG bị xóa mà tách riêng thành
+    `caltech_covid_low_demand.csv` để đánh giá kịch bản phụ (low-demand regime shift).
+    """
     df = df.sort_values("conn_local").copy()
-    df["date"] = df["conn_local"].dt.date
-    unique_days = sorted(df["date"].unique())
+    cutoff_ts = pd.Timestamp(covid_cutoff, tz=LOCAL_TZ)
+    df_pre = df[df["conn_local"] < cutoff_ts].copy()
+    df_covid = df[df["conn_local"] >= cutoff_ts].copy()
+
+    df_pre["date"] = df_pre["conn_local"].dt.date
+    unique_days = sorted(df_pre["date"].unique())
 
     n_days = len(unique_days)
     train_end_idx = int(n_days * train_ratio)
@@ -288,9 +302,10 @@ def chronological_split_caltech(df: pd.DataFrame, train_ratio: float = 0.70, val
     test_days = set(unique_days[val_end_idx:])
 
     splits = {
-        "train": df[df["date"].isin(train_days)].drop(columns=["date"]),
-        "val": df[df["date"].isin(val_days)].drop(columns=["date"]),
-        "test": df[df["date"].isin(test_days)].drop(columns=["date"]),
+        "train": df_pre[df_pre["date"].isin(train_days)].drop(columns=["date"]),
+        "val": df_pre[df_pre["date"].isin(val_days)].drop(columns=["date"]),
+        "test": df_pre[df_pre["date"].isin(test_days)].drop(columns=["date"]),
+        "covid_low_demand": df_covid,
     }
 
     keep_cols = [
@@ -303,6 +318,7 @@ def chronological_split_caltech(df: pd.DataFrame, train_ratio: float = 0.70, val
         "disc_local",
         "done_local",
         "kWhDelivered",
+        "kwhSource",
         "duration_h",
         "charging_h",
         "laxity_h",
@@ -314,11 +330,13 @@ def chronological_split_caltech(df: pd.DataFrame, train_ratio: float = 0.70, val
         cols = [c for c in keep_cols if c in part.columns]
         out_csv = PROCESSED_DIR / f"caltech_{name}.csv"
         part[cols].to_csv(out_csv, index=False)
+        n_d = int(part["conn_local"].dt.date.nunique()) if len(part) else 0
         split_meta[name] = {
             "rows": len(part),
-            "days": int(part["conn_local"].dt.date.nunique()),
-            "start": str(part["conn_local"].min()),
-            "end": str(part["conn_local"].max()),
+            "days": n_d,
+            "avg_sessions_per_day": round(len(part) / max(n_d, 1), 1),
+            "start": str(part["conn_local"].min()) if len(part) else None,
+            "end": str(part["conn_local"].max()) if len(part) else None,
             "file": str(out_csv.relative_to(ROOT_DIR)),
         }
 
@@ -372,14 +390,17 @@ def main() -> None:
         if site == "caltech":
             split_meta = chronological_split_caltech(df)
             stats["chronological_split"] = split_meta
-            print("\n  -> Chronological Split (Caltech — 70% / 15% / 15% theo ngày):")
+            print("\n  -> Chronological Split (Caltech pre-COVID 70/15/15 theo ngày + tách riêng COVID):")
             for k, v in split_meta.items():
-                print(f"     {k:5s}: {v['rows']:6,} phiên | {v['days']:3d} ngày | {v['start'][:10]} -> {v['end'][:10]}")
+                print(
+                    f"     {k:16s}: {v['rows']:6,} phiên | {v['days']:3d} ngày "
+                    f"(~{v['avg_sessions_per_day']:4.1f} phiên/ngày) | {str(v['start'])[:10]} -> {str(v['end'])[:10]}"
+                )
         else:
             keep_cols = [
                 c for c in [
                     "sessionID", "stationID", "spaceID", "siteID", "userID",
-                    "conn_local", "disc_local", "done_local", "kWhDelivered",
+                    "conn_local", "disc_local", "done_local", "kWhDelivered", "kwhSource",
                     "duration_h", "charging_h", "laxity_h", "arr_tier", "dep_tier",
                 ]
                 if c in df.columns
