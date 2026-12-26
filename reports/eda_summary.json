@@ -1,0 +1,86 @@
+{
+  "office001": {
+    "site": "office001",
+    "raw_rows": 1683,
+    "columns": [
+      "_id",
+      "userInputs",
+      "userID",
+      "sessionID",
+      "stationID",
+      "spaceID",
+      "siteID",
+      "clusterID",
+      "connectionTime",
+      "disconnectTime",
+      "kWhDelivered",
+      "doneChargingTime",
+      "timezone"
+    ],
+    "missing_counts": {
+      "_id": 0,
+      "userInputs": 1098,
+      "userID": 1098,
+      "sessionID": 0,
+      "stationID": 0,
+      "spaceID": 0,
+      "siteID": 0,
+      "clusterID": 0,
+      "connectionTime": 0,
+      "disconnectTime": 0,
+      "kWhDelivered": 0,
+      "doneChargingTime": 54,
+      "timezone": 0
+    },
+    "anomalies": {
+      "invalid_time_or_nonpos_duration": 0,
+      "non_positive_kwh": 0,
+      "duration_lt_5min": 0,
+      "duration_gt_48h": 5
+    },
+    "clean_rows": 1678,
+    "date_min": "2019-03-25 09:24:42-07:00",
+    "date_max": "2021-09-13 14:21:51-07:00",
+    "unique_spaces": 8,
+    "unique_stations": 8,
+    "unique_users": 22,
+    "max_concurrent_evs": 8,
+    "p95_concurrent_evs": 5.0,
+    "kwh_summary": {
+      "mean": 17.16,
+      "median": 14.68,
+      "p90": 34.24,
+      "max": 65.22
+    },
+    "duration_h_summary": {
+      "mean": 6.26,
+      "median": 6.34,
+      "p90": 9.37
+    },
+    "laxity_h_summary": {
+      "mean": 2.13,
+      "median": 0.66,
+      "pct_has_slack_gt_1h": 46.7
+    },
+    "arrival_tier_pct": {
+      "off_peak (00:00-06:00)": 0.0,
+      "normal": 99.11,
+      "peak (17:30-22:30 T2-T7)": 0.89
+    },
+    "departure_tier_pct": {
+      "off_peak (00:00-06:00)": 0.0,
+      "normal": 52.56,
+      "peak (17:30-22:30 T2-T7)": 47.44
+    },
+    "evn_overlap": {
+      "pct_sessions_touch_peak": 48.27,
+      "pct_sessions_touch_offpeak": 1.07,
+      "pct_sessions_overnight": 1.07,
+      "pct_parking_time_offpeak": 1.1,
+      "pct_parking_time_normal": 86.35,
+      "pct_parking_time_peak": 12.56
+    },
+    "figure": "reports\\figures\\office001_eda.png",
+    "ood_file": "dataset\\processed\\office001_ood.csv"
+  }
+}
