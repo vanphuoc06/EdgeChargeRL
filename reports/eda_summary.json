@@ -1,84 +1,265 @@
 {
-  "office001": {
-    "site": "office001",
-    "raw_rows": 1683,
+  "caltech": {
+    "site": "caltech",
+    "source": "dataset\\extracted\\caltech.csv",
+    "raw_rows": 31853,
     "columns": [
-      "_id",
-      "userInputs",
-      "userID",
       "sessionID",
       "stationID",
-      "spaceID",
-      "siteID",
-      "clusterID",
       "connectionTime",
       "disconnectTime",
-      "kWhDelivered",
       "doneChargingTime",
-      "timezone"
+      "kWhDelivered",
+      "maxCurrentA",
+      "maxPowerKW",
+      "nSamples",
+      "siteID",
+      "garage"
     ],
     "missing_counts": {
-      "_id": 0,
-      "userInputs": 1098,
-      "userID": 1098,
       "sessionID": 0,
       "stationID": 0,
-      "spaceID": 0,
-      "siteID": 0,
-      "clusterID": 0,
       "connectionTime": 0,
       "disconnectTime": 0,
+      "doneChargingTime": 0,
       "kWhDelivered": 0,
-      "doneChargingTime": 54,
-      "timezone": 0
+      "maxCurrentA": 0,
+      "maxPowerKW": 2182,
+      "nSamples": 0,
+      "siteID": 0,
+      "garage": 0
     },
     "anomalies": {
-      "invalid_time_or_nonpos_duration": 0,
-      "non_positive_kwh": 0,
-      "duration_lt_5min": 0,
-      "duration_gt_48h": 5
+      "invalid_time_or_nonpos_duration": 131,
+      "non_positive_kwh": 1494,
+      "duration_lt_5min": 3100,
+      "duration_gt_48h": 78
     },
-    "clean_rows": 1678,
-    "date_min": "2019-03-25 09:24:42-07:00",
-    "date_max": "2021-09-13 14:21:51-07:00",
-    "unique_spaces": 8,
-    "unique_stations": 8,
-    "unique_users": 22,
-    "max_concurrent_evs": 8,
-    "p95_concurrent_evs": 5.0,
+    "clean_rows": 28517,
+    "date_min": "2018-04-30 17:31:59-07:00",
+    "date_max": "2020-12-02 15:56:11.144891-08:00",
+    "unique_spaces": 0,
+    "unique_stations": 55,
+    "unique_users": 0,
+    "max_concurrent_evs": 51,
+    "p95_concurrent_evs": 40.0,
     "kwh_summary": {
-      "mean": 17.16,
-      "median": 14.68,
-      "p90": 34.24,
-      "max": 65.22
+      "mean": 8.7,
+      "median": 6.57,
+      "p90": 16.21,
+      "max": 75.53
     },
     "duration_h_summary": {
-      "mean": 6.26,
-      "median": 6.34,
-      "p90": 9.37
+      "mean": 5.61,
+      "median": 4.94,
+      "p90": 10.19
     },
     "laxity_h_summary": {
-      "mean": 2.13,
+      "mean": 2.31,
+      "median": 0.38,
+      "pct_has_slack_gt_1h": 42.6
+    },
+    "arrival_tier_pct": {
+      "off_peak (00:00-06:00)": 1.8,
+      "normal": 83.97,
+      "peak (17:30-22:30 T2-T7)": 14.22
+    },
+    "departure_tier_pct": {
+      "off_peak (00:00-06:00)": 2.14,
+      "normal": 58.66,
+      "peak (17:30-22:30 T2-T7)": 39.2
+    },
+    "evn_overlap": {
+      "pct_sessions_touch_peak": 46.05,
+      "pct_sessions_touch_offpeak": 8.19,
+      "pct_sessions_overnight": 6.4,
+      "pct_parking_time_offpeak": 6.39,
+      "pct_parking_time_normal": 79.75,
+      "pct_parking_time_peak": 13.86
+    },
+    "figure": "reports\\figures\\caltech_eda.png",
+    "chronological_split": {
+      "train": {
+        "rows": 26066,
+        "days": 604,
+        "start": "2018-04-30 17:31:59-07:00",
+        "end": "2019-12-26 18:43:17-08:00",
+        "file": "dataset\\processed\\caltech_train.csv"
+      },
+      "val": {
+        "rows": 1963,
+        "days": 130,
+        "start": "2019-12-27 08:29:09-08:00",
+        "end": "2020-06-29 16:09:58-07:00",
+        "file": "dataset\\processed\\caltech_val.csv"
+      },
+      "test": {
+        "rows": 488,
+        "days": 130,
+        "start": "2020-06-30 12:54:25-07:00",
+        "end": "2020-12-02 15:56:11.144891-08:00",
+        "file": "dataset\\processed\\caltech_test.csv"
+      }
+    }
+  },
+  "jpl": {
+    "site": "jpl",
+    "source": "dataset\\extracted\\jpl.csv",
+    "raw_rows": 27723,
+    "columns": [
+      "sessionID",
+      "stationID",
+      "connectionTime",
+      "disconnectTime",
+      "doneChargingTime",
+      "kWhDelivered",
+      "maxCurrentA",
+      "maxPowerKW",
+      "nSamples",
+      "siteID",
+      "garage"
+    ],
+    "missing_counts": {
+      "sessionID": 0,
+      "stationID": 0,
+      "connectionTime": 0,
+      "disconnectTime": 0,
+      "doneChargingTime": 0,
+      "kWhDelivered": 0,
+      "maxCurrentA": 0,
+      "maxPowerKW": 24910,
+      "nSamples": 0,
+      "siteID": 0,
+      "garage": 0
+    },
+    "anomalies": {
+      "invalid_time_or_nonpos_duration": 5,
+      "non_positive_kwh": 24913,
+      "duration_lt_5min": 55,
+      "duration_gt_48h": 4
+    },
+    "clean_rows": 2788,
+    "date_min": "2020-06-17 17:00:00-07:00",
+    "date_max": "2020-12-02 13:39:26-08:00",
+    "unique_spaces": 0,
+    "unique_stations": 50,
+    "unique_users": 0,
+    "max_concurrent_evs": 25,
+    "p95_concurrent_evs": 20.0,
+    "kwh_summary": {
+      "mean": 14.25,
+      "median": 11.04,
+      "p90": 28.75,
+      "max": 62.38
+    },
+    "duration_h_summary": {
+      "mean": 5.99,
+      "median": 5.8,
+      "p90": 9.78
+    },
+    "laxity_h_summary": {
+      "mean": 1.97,
+      "median": 0.94,
+      "pct_has_slack_gt_1h": 49.1
+    },
+    "arrival_tier_pct": {
+      "off_peak (00:00-06:00)": 7.14,
+      "normal": 91.25,
+      "peak (17:30-22:30 T2-T7)": 1.61
+    },
+    "departure_tier_pct": {
+      "off_peak (00:00-06:00)": 2.08,
+      "normal": 74.5,
+      "peak (17:30-22:30 T2-T7)": 23.42
+    },
+    "evn_overlap": {
+      "pct_sessions_touch_peak": 25.47,
+      "pct_sessions_touch_offpeak": 9.33,
+      "pct_sessions_overnight": 2.19,
+      "pct_parking_time_offpeak": 1.06,
+      "pct_parking_time_normal": 92.52,
+      "pct_parking_time_peak": 6.42
+    },
+    "figure": "reports\\figures\\jpl_eda.png",
+    "ood_file": "dataset\\processed\\jpl_ood.csv"
+  },
+  "office001": {
+    "site": "office001",
+    "source": "dataset\\extracted\\office001.csv",
+    "raw_rows": 1474,
+    "columns": [
+      "sessionID",
+      "stationID",
+      "connectionTime",
+      "disconnectTime",
+      "doneChargingTime",
+      "kWhDelivered",
+      "maxCurrentA",
+      "maxPowerKW",
+      "nSamples",
+      "siteID",
+      "garage"
+    ],
+    "missing_counts": {
+      "sessionID": 0,
+      "stationID": 0,
+      "connectionTime": 0,
+      "disconnectTime": 0,
+      "doneChargingTime": 0,
+      "kWhDelivered": 0,
+      "maxCurrentA": 0,
+      "maxPowerKW": 66,
+      "nSamples": 0,
+      "siteID": 0,
+      "garage": 0
+    },
+    "anomalies": {
+      "invalid_time_or_nonpos_duration": 2,
+      "non_positive_kwh": 69,
+      "duration_lt_5min": 88,
+      "duration_gt_48h": 4
+    },
+    "clean_rows": 1357,
+    "date_min": "2019-03-25 09:24:42-07:00",
+    "date_max": "2020-12-01 14:31:20-08:00",
+    "unique_spaces": 0,
+    "unique_stations": 8,
+    "unique_users": 0,
+    "max_concurrent_evs": 8,
+    "p95_concurrent_evs": 6.0,
+    "kwh_summary": {
+      "mean": 15.81,
+      "median": 13.46,
+      "p90": 32.97,
+      "max": 59.8
+    },
+    "duration_h_summary": {
+      "mean": 5.9,
+      "median": 6.03,
+      "p90": 9.27
+    },
+    "laxity_h_summary": {
+      "mean": 2.07,
       "median": 0.66,
-      "pct_has_slack_gt_1h": 46.7
+      "pct_has_slack_gt_1h": 46.6
     },
     "arrival_tier_pct": {
       "off_peak (00:00-06:00)": 0.0,
-      "normal": 99.11,
-      "peak (17:30-22:30 T2-T7)": 0.89
+      "normal": 99.12,
+      "peak (17:30-22:30 T2-T7)": 0.88
     },
     "departure_tier_pct": {
       "off_peak (00:00-06:00)": 0.0,
-      "normal": 52.56,
-      "peak (17:30-22:30 T2-T7)": 47.44
+      "normal": 56.15,
+      "peak (17:30-22:30 T2-T7)": 43.85
     },
     "evn_overlap": {
-      "pct_sessions_touch_peak": 48.27,
-      "pct_sessions_touch_offpeak": 1.07,
-      "pct_sessions_overnight": 1.07,
-      "pct_parking_time_offpeak": 1.1,
-      "pct_parking_time_normal": 86.35,
-      "pct_parking_time_peak": 12.56
+      "pct_sessions_touch_peak": 44.36,
+      "pct_sessions_touch_offpeak": 0.66,
+      "pct_sessions_overnight": 0.66,
+      "pct_parking_time_offpeak": 0.72,
+      "pct_parking_time_normal": 86.86,
+      "pct_parking_time_peak": 12.42
     },
     "figure": "reports\\figures\\office001_eda.png",
     "ood_file": "dataset\\processed\\office001_ood.csv"

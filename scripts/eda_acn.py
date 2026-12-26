@@ -24,6 +24,7 @@ import pandas as pd
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "dataset"
+EXTRACTED_DIR = DATA_DIR / "extracted"
 PROCESSED_DIR = DATA_DIR / "processed"
 FIG_DIR = ROOT_DIR / "reports" / "figures"
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
@@ -58,12 +59,12 @@ def compute_slot_overlaps(df: pd.DataFrame) -> Dict[str, float]:
     for conn, disc in zip(df["conn_local"], df["disc_local"]):
         if disc <= conn:
             continue
-        # Lấy mẫu theo từng bước 15 phút trong phiên đỗ
-        start = conn.floor("15min")
-        end = disc.ceil("15min")
-        slots = pd.date_range(start, end, freq="15min", inclusive="left")
+        # Lấy mẫu theo từng bước 15 phút trong UTC (tránh lỗi đổi giờ DST) rồi chuyển sang giờ địa phương
+        start_utc = conn.tz_convert("UTC").floor("15min")
+        end_utc = disc.tz_convert("UTC").ceil("15min")
+        slots = pd.date_range(start_utc, end_utc, freq="15min", inclusive="left").tz_convert(LOCAL_TZ)
         if len(slots) == 0:
-            slots = pd.DatetimeIndex([start])
+            slots = pd.DatetimeIndex([start_utc]).tz_convert(LOCAL_TZ)
 
         tiers = [classify_evn_tier(s) for s in slots]
         has_peak = False
@@ -113,25 +114,39 @@ def compute_max_concurrent_evs(df: pd.DataFrame) -> Tuple[int, float]:
 
 
 def load_and_clean_site(site: str) -> Tuple[pd.DataFrame, Dict]:
-    """Đọc JSON gốc, thống kê chất lượng dữ liệu và trả về DataFrame đã làm sạch."""
-    path = DATA_DIR / f"{site}.json"
-    raw = json.loads(path.read_text(encoding="utf-8"))
-    df_raw = pd.DataFrame(raw)
+    """Đọc dữ liệu phiên sạc (ưu tiên CSV trích từ ACN-Data-Static, dự phòng JSON API)."""
+    csv_path = EXTRACTED_DIR / f"{site}.csv"
+    json_path = DATA_DIR / f"{site}.json"
+    if csv_path.exists():
+        df_raw = pd.read_csv(csv_path)
+        source_file = str(csv_path.relative_to(ROOT_DIR))
+        use_iso = True
+    elif json_path.exists():
+        raw = json.loads(json_path.read_text(encoding="utf-8"))
+        df_raw = pd.DataFrame(raw)
+        source_file = str(json_path.relative_to(ROOT_DIR))
+        use_iso = False
+    else:
+        raise FileNotFoundError(f"Không tìm thấy dữ liệu cho site {site}")
 
     stats: Dict = {
         "site": site,
+        "source": source_file,
         "raw_rows": len(df_raw),
         "columns": list(df_raw.columns),
         "missing_counts": {col: int(df_raw[col].isna().sum()) for col in df_raw.columns},
     }
 
-    # Parse timestamp (ACN-Data lưu theo GMT) và chuyển sang giờ địa phương
+    # Parse timestamp (UTC) và chuyển sang giờ địa phương (America/Los_Angeles)
     for src, dst in [
         ("connectionTime", "conn_local"),
         ("disconnectTime", "disc_local"),
         ("doneChargingTime", "done_local"),
     ]:
-        dt_utc = pd.to_datetime(df_raw[src], format="%a, %d %b %Y %H:%M:%S %Z", utc=True, errors="coerce")
+        if use_iso:
+            dt_utc = pd.to_datetime(df_raw[src], format="ISO8601", utc=True, errors="coerce")
+        else:
+            dt_utc = pd.to_datetime(df_raw[src], format="%a, %d %b %Y %H:%M:%S %Z", utc=True, errors="coerce")
         df_raw[dst] = dt_utc.dt.tz_convert(LOCAL_TZ)
 
     df_raw["kWhDelivered"] = pd.to_numeric(df_raw["kWhDelivered"], errors="coerce")
@@ -344,9 +359,8 @@ def main() -> None:
     found_any = False
 
     for site in SITES:
-        json_path = DATA_DIR / f"{site}.json"
-        if not json_path.exists():
-            print(f"[BỎ QUA] Chưa có {json_path.name} (có thể đang tải dở).")
+        if not (EXTRACTED_DIR / f"{site}.csv").exists() and not (DATA_DIR / f"{site}.json").exists():
+            print(f"[BỎ QUA] Chưa có dữ liệu cho {site}.")
             continue
 
         found_any = True
